@@ -100,8 +100,17 @@ namespace PowerControl.Helpers.AMD
         private static ADLContext? instance;
         private static readonly Mutex mutex = new Mutex();
 
+        /// <summary>
+        /// Set when the AMD display library (atiadlxx.dll) is missing, e.g. on a PC
+        /// without the AMD driver. Avoids retrying (and logging) several times a second.
+        /// </summary>
+        private static volatile bool libraryMissing;
+
         public static T? WithSafe<T>(Func<ADLContext, T?> func, bool useInstance = false)
         {
+            if (libraryMissing)
+                return default;
+
             if (useInstance)
             {
                 if (!mutex.WaitOne(200))
@@ -136,7 +145,12 @@ namespace PowerControl.Helpers.AMD
             {
                 return func();
             }
-            catch (DllNotFoundException e) { Log.TraceException("ADL: Method not found", e); }
+            catch (DllNotFoundException e)
+            {
+                if (!libraryMissing)
+                    Log.TraceLine("ADL: AMD display library is not available, GPU scaling/colors are disabled: {0}", e.Message);
+                libraryMissing = true;
+            }
             catch (EntryPointNotFoundException e) { Log.TraceException("ADL: Entry point not found", e); }
             catch (Exception e) { Log.TraceException("ADL: Generic Exception", e); }
 

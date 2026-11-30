@@ -480,7 +480,7 @@ namespace SteamDeckToolsMenu.UI
         private readonly Grid trackArea;
         private readonly Border trackFill;
         private readonly Ellipse thumb;
-        private readonly Grid ticks;
+        private readonly Canvas ticks;
 
         private IReadOnlyList<string> choices = new List<string>();
         private int index = -1;
@@ -541,7 +541,7 @@ namespace SteamDeckToolsMenu.UI
             trackArea.Children.Add(thumb);
             sliderPanel.Children.Add(trackArea);
 
-            ticks = new Grid() { Margin = new Thickness(0, 4, 0, 0) };
+            ticks = new Canvas() { Margin = new Thickness(0, 4, 0, 0), Height = 18, ClipToBounds = false };
             sliderPanel.Children.Add(ticks);
 
             hintText = new TextBlock()
@@ -626,7 +626,6 @@ namespace SteamDeckToolsMenu.UI
         private void BuildTicks()
         {
             ticks.Children.Clear();
-            ticks.ColumnDefinitions.Clear();
             ticks.Visibility = choices.Count > 1 && choices.Count <= MaxTickLabels ? Visibility.Visible : Visibility.Collapsed;
             if (ticks.Visibility != Visibility.Visible)
                 return;
@@ -641,7 +640,6 @@ namespace SteamDeckToolsMenu.UI
                     FontFamily = Theme.Font,
                     FontSize = 12,
                     FontWeight = FontWeights.SemiBold,
-                    HorizontalAlignment = HorizontalAlignment.Left,
                     Tag = i
                 };
                 ticks.Children.Add(label);
@@ -661,13 +659,26 @@ namespace SteamDeckToolsMenu.UI
             if (dragIndex is not null && dragIndex.Value < choices.Count)
                 valueText.Text = Loc.T(choices[dragIndex.Value]);
 
+            // Labels that do not fit next to each other are hidden (the value is shown above)
+            double slot = choices.Count > 1 ? usable / (choices.Count - 1) : usable;
+            bool fits = true;
+            foreach (TextBlock label in ticks.Children)
+            {
+                label.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+                if (label.DesiredSize.Width + 6 > slot)
+                    fits = false;
+            }
+            ticks.Visibility = fits && usable > 0 && choices.Count > 1 && choices.Count <= MaxTickLabels
+                ? Visibility.Visible : Visibility.Collapsed;
+
             foreach (TextBlock label in ticks.Children)
             {
                 int i = (int)label.Tag;
                 double center = ThumbSize / 2 + (choices.Count > 1 ? (double)i / (choices.Count - 1) * usable : 0);
                 label.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
-                double left = Math.Clamp(center - label.DesiredSize.Width / 2, 0, Math.Max(0, trackArea.ActualWidth - label.DesiredSize.Width));
-                label.Margin = new Thickness(left, 0, 0, 0);
+                double width = label.DesiredSize.Width;
+                double left = Math.Clamp(center - width / 2, 0, Math.Max(0, trackArea.ActualWidth - width));
+                Canvas.SetLeft(label, left);
                 label.Foreground = i == shown ? Theme.Text : Theme.TextSecondary;
             }
         }

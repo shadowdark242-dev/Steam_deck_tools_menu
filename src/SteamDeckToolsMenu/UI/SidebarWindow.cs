@@ -470,6 +470,24 @@ namespace SteamDeckToolsMenu.UI
                 try { row.Refresh(); }
                 catch (Exception e) { Log.TraceException("Sidebar", row.Option.Label, e); }
             }
+
+            // Hide section titles without visible entries (e.g. TDP on unsupported hardware)
+            for (int i = 0; i < rows.Count; i++)
+            {
+                if (rows[i] is not HeaderRow header || !header.Option.Visible)
+                    continue;
+
+                bool any = false;
+                for (int j = i + 1; j < rows.Count && rows[j] is not HeaderRow; j++)
+                {
+                    if (rows[j].Visibility == Visibility.Visible)
+                    {
+                        any = true;
+                        break;
+                    }
+                }
+                header.Visibility = any ? Visibility.Visible : Visibility.Collapsed;
+            }
         }
 
         private void HighlightRow(int index, bool scroll = true)

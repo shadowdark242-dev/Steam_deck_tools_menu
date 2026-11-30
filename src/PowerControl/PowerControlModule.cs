@@ -15,7 +15,9 @@ namespace PowerControl
     public sealed class PowerControlModule : ToolModuleBase
     {
         private const int MaxGPURetries = 3;
-        private const int RefreshIntervalMs = 1000;
+        // Reading hardware state (WMI brightness, display modes, ADL) is slow,
+        // so do it rarely; values the user changes are shown immediately anyway.
+        private const int RefreshIntervalMs = 3000;
 
         // Accessed lazily for the same reason as Options.
         private static MenuRoot rootMenu => MenuStack.Root;

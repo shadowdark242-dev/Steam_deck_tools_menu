@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.1 - Unreleased
+
+- Fixed slider labels moving and overlapping on every refresh.
+- Long labels that do not fit under a slider are hidden; the value is shown above it.
+- Section titles without visible options are hidden.
+- Less work on the UI thread: hardware values are re-read every 3 s instead of 1 s,
+  and a missing AMD display library is no longer retried (and logged) several times a second.
+
 ## 0.1.0 - 2026-11-30
 
 - First version: Power Control, Performance Overlay, Fan Control and Steam
