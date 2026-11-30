@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.1.2 - Unreleased
+## 0.1.2 - 2026-11-30
 
 - D-pad left moves to the tool icons like in SteamOS; up/down there switch tools,
   right or A returns to the options. Left/right still change sliders and selectors.
