@@ -79,7 +79,14 @@ In **Settings → General**:
   advanced controller settings) are in English only.
 - **Open settings folder**: opens the folder with `SteamDeckToolsMenu.dll.ini` and game profiles
 
-While the menu is open, the controller input goes only to the menu, not to the game.
+While the menu is open, the controller input goes only to the menu, not to the game:
+
+- controller emulation (X360/DS4/desktop) is paused;
+- keys the controller produces (arrows, Enter, Escape) are blocked for other windows
+  (**Settings → Menu → Block Other Input While Open**);
+- **Steam** must not read the built-in controller directly, otherwise Steam Big Picture
+  also reacts to the buttons. Open **Steam Controller → Configure Steam integration** and
+  choose *Use X360/DS4 Controller with Steam*. The menu shows a warning when this is needed.
 The menu never takes focus from the game, so the game is not minimized or paused.
 
 ## Requirements

@@ -1,12 +1,18 @@
 # Changelog
 
-## 0.1.2 - 2026-11-30
+## 0.1.2 - Unreleased
 
 - D-pad left moves to the tool icons like in SteamOS; up/down there switch tools,
   right or A returns to the options. Left/right still change sliders and selectors.
 - Scroll the option list by dragging with touch or mouse, or with the mouse wheel.
 - The menu re-asserts "always on top" while it is open, so Steam Big Picture or
   other top-most windows do not cover it.
+- While the menu is open, keys produced by the controller (arrows, Enter, Escape
+  from lizard mode or Steam's desktop layout) are blocked, so they no longer move
+  the selection in Explorer, Steam or games. Shortcuts with Ctrl/Alt/Win, volume
+  and media keys still work. Can be turned off in Settings → Menu.
+- Warning (with a Setup button) when Steam reads the Steam Deck controller
+  directly; Steam then reacts to buttons even while the menu is open.
 
 ## 0.1.1 - 2026-11-30
 

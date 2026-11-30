@@ -111,6 +111,7 @@ namespace SteamDeckToolsMenu
         private SidebarWindow? sidebar;
         private GamepadInput? gamepad;
         private HotKey? hotKey;
+        private readonly KeyboardBlocker keyboardBlocker = new KeyboardBlocker();
         private bool hotKeyFailed;
         private TrayIcon? tray;
         private readonly StartupManager startupManager = new StartupManager(Title, "Starts Steam Deck Tools Menu on Windows startup.");
@@ -184,6 +185,13 @@ namespace SteamDeckToolsMenu
                 gamepad.ManageLizardMode = modules?.Find("SteamController")?.IsRunning != true;
             }
             modules?.NotifyPanelVisibility(visible);
+
+            // Stop D-pad/A/B (sent as arrow keys, Enter... by lizard mode or Steam's
+            // desktop layout) from also reaching Explorer, Steam or the game
+            if (visible && HostSettings.Default.BlockKeyboardWhileOpen)
+                keyboardBlocker.Start();
+            else
+                keyboardBlocker.Stop();
         }
 
         private List<MenuPage> BuildPages()
@@ -324,6 +332,27 @@ namespace SteamDeckToolsMenu
                 },
                 new ToggleOption()
                 {
+                    Label = "Block Other Input While Open",
+                    Description = "Buttons pressed in the menu do not reach other windows. Shortcuts with Ctrl/Alt/Win still work",
+                    Get = () => HostSettings.Default.BlockKeyboardWhileOpen,
+                    Set = (value) => HostSettings.Default.BlockKeyboardWhileOpen = value
+                },
+                new InfoOption()
+                {
+                    Label = "Warning",
+                    IsVisible = () => SteamController.SteamControllerModule.IsSteamUsingDeckController,
+                    Value = () => "Steam reads the controller directly. Use Setup below and choose X360/DS4"
+                },
+                new ActionOption()
+                {
+                    Label = "Configure Steam integration",
+                    ButtonText = "Setup",
+                    IsVisible = () => SteamController.SteamControllerModule.IsSteamUsingDeckController &&
+                        modules?.Find("SteamController")?.IsRunning == true,
+                    Invoke = () => (modules?.Find("SteamController") as SteamController.SteamControllerModule)?.SetupSteam(true)
+                },
+                new ToggleOption()
+                {
                     Label = "Close When Tapping Outside",
                     Get = () => HostSettings.Default.HideOnClickOutside,
                     Set = (value) => HostSettings.Default.HideOnClickOutside = value
@@ -418,6 +447,7 @@ namespace SteamDeckToolsMenu
             gamepad = null;
             using (hotKey) { }
             hotKey = null;
+            keyboardBlocker.Dispose();
 
             // Reverts fan to firmware control, stops controller emulation...
             using (modules) { }

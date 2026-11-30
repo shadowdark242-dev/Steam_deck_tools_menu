@@ -77,6 +77,12 @@ namespace SteamDeckToolsMenu
             set { Set("AutoStartRTSS", value); }
         }
 
+        public bool BlockKeyboardWhileOpen
+        {
+            get { return Get<bool>("BlockKeyboardWhileOpen", true); }
+            set { Set("BlockKeyboardWhileOpen", value); }
+        }
+
         public bool HideOnClickOutside
         {
             get { return Get<bool>("HideOnClickOutside", true); }

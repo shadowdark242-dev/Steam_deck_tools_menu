@@ -56,6 +56,12 @@ namespace SteamController
                     Label = "Status",
                     Value = () => Status
                 },
+                new InfoOption()
+                {
+                    Label = "Warning",
+                    IsVisible = () => IsSteamUsingDeckController,
+                    Value = () => "Steam reads the controller directly. Use Setup below and choose X360/DS4"
+                },
 
                 new HeaderOption() { Label = "Behaviour" },
                 new ChoiceOption()
@@ -124,6 +130,37 @@ namespace SteamController
                     Invoke = () => Dependencies.OpenLink(Dependencies.SDTURL + "/shortcuts.html")
                 },
             };
+        }
+
+        private static DateTime steamCheckAt;
+        private static bool steamUsesDeck;
+
+        /// <summary>
+        /// True when Steam is running and reads the built-in controller directly
+        /// (Steam Input). Steam then reacts to buttons even while the menu is open.
+        /// The fix is "Use X360/DS4 Controller with Steam" in the Steam setup.
+        /// Cached for a few seconds: it reads Steam's configuration file.
+        /// </summary>
+        public static bool IsSteamUsingDeckController
+        {
+            get
+            {
+                if (DateTime.UtcNow < steamCheckAt)
+                    return steamUsesDeck;
+                steamCheckAt = DateTime.UtcNow.AddSeconds(5);
+
+                try
+                {
+                    steamUsesDeck = Helpers.SteamConfiguration.IsRunning &&
+                        Helpers.SteamConfiguration.IsControllerBlacklisted(
+                            Devices.SteamController.VendorID, Devices.SteamController.ProductID) == false;
+                }
+                catch
+                {
+                    steamUsesDeck = false;
+                }
+                return steamUsesDeck;
+            }
         }
 
         private string Status
