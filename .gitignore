@@ -7,8 +7,8 @@ build-Debug/
 .vscode/
 scripts/Redist/
 SteamDeckTools_Setup*.exe
-GameProfiles/
-ControllerProfiles/
+/GameProfiles/
+/ControllerProfiles/
 *.dll.ini
 /SteamDeckToolsMenu-*/
 *.zip
