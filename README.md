@@ -152,6 +152,13 @@ to add options or a new tool.
 
 ## Credits
 
+### Contributors
+
+- **[@shadowdark242-dev](https://github.com/shadowdark242-dev)**: project author, idea and design
+  of the combined menu, testing on Steam Deck
+
+### Original project
+
 This project is based on **[Steam Deck Tools](https://github.com/ayufan/steam-deck-tools)
 by Kamil Trzciński (ayufan)**. All the hardware control code (TDP, clocks, fan curves,
 sensors, controller emulation) is his work. Consider

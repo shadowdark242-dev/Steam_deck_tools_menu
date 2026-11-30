@@ -11,7 +11,8 @@
 
     <Version Condition=" '$(Version)' == '' ">0.1.0</Version>
     <Product>Steam Deck Tools Menu</Product>
-    <Company>Steam Deck Tools Menu contributors</Company>
+    <Company>shadowdark242-dev and contributors</Company>
+    <Authors>shadowdark242-dev</Authors>
     <Copyright>Based on Steam Deck Tools by Kamil Trzciński (ayufan). CC BY-NC-SA 4.0.</Copyright>
 
     <!-- Upstream code is not fully nullable-annotated; keep the build output readable -->
