@@ -32,6 +32,7 @@ namespace SteamDeckToolsMenu.Input
         private const int RepeatDelayMs = 400;
         private const int RepeatIntervalMs = 90;
         private const int MaxQuickAccessTapMs = 600;
+        private const int QuickAccessHoldMs = 600;
         private const int LizardRefreshMs = 250;
         private const short StickThreshold = 20000;
 
@@ -46,6 +47,17 @@ namespace SteamDeckToolsMenu.Input
         private bool lastQuickAccess;
         private DateTime quickAccessDownAt;
         private bool quickAccessUsedInChord;
+        private bool quickAccessHoldFired;
+        private BackButtons lastBack;
+
+        [Flags]
+        private enum BackButtons
+        {
+            L4 = 1,
+            R4 = 2,
+            L5 = 4,
+            R5 = 8
+        }
         private MenuCommand? repeatCommand;
         private DateTime nextRepeatAt;
         private DateTime nextLizardAt;
@@ -157,9 +169,18 @@ namespace SteamDeckToolsMenu.Input
             if (input.lthumb_x > StickThreshold) buttons0 |= SDCButton0.BTN_DPAD_RIGHT;
 
             bool quickAccess = input.buttons5.HasFlag(SDCButton5.BTN_QUICK_ACCESS);
+
+            BackButtons back = 0;
+            if (input.buttons4.HasFlag(SDCButton4.BTN_L4)) back |= BackButtons.L4;
+            if (input.buttons4.HasFlag(SDCButton4.BTN_R4)) back |= BackButtons.R4;
+            if (input.buttons0.HasFlag(SDCButton0.BTN_L5)) back |= BackButtons.L5;
+            if (input.buttons1.HasFlag(SDCButton1.BTN_R5)) back |= BackButtons.R5;
+
+            // L5 lives in the same field as the face buttons; keep it out of chord detection
+            buttons0 &= ~SDCButton0.BTN_L5;
             var pressed = buttons0 & ~lastButtons0;
 
-            ProcessToggle(quickAccess, buttons0, pressed);
+            ProcessToggle(quickAccess, buttons0, pressed, back);
 
             if (MenuActive)
             {
@@ -189,35 +210,63 @@ namespace SteamDeckToolsMenu.Input
             lastQuickAccess = quickAccess;
         }
 
-        private void ProcessToggle(bool quickAccess, SDCButton0 buttons0, SDCButton0 pressed)
+        private void ProcessToggle(bool quickAccess, SDCButton0 buttons0, SDCButton0 pressed, BackButtons back)
         {
+            // Track "..." presses: tap, hold, and chords with other buttons
+            if (quickAccess && !lastQuickAccess)
+            {
+                quickAccessDownAt = DateTime.UtcNow;
+                // "..." pressed while holding another button (e.g. Steam + "...")
+                quickAccessUsedInChord = buttons0 != 0 || back != 0;
+                quickAccessHoldFired = false;
+            }
+            else if (quickAccess && (buttons0 != 0 || back != 0))
+            {
+                // "..." used together with other buttons (e.g. Steam Controller shortcuts)
+                if (ToggleMode == GamepadToggle.QuickAccessR1 && pressed.HasFlag(SDCButton0.BTN_R1) && buttons0 == SDCButton0.BTN_R1)
+                    Raise(MenuCommand.Toggle);
+                quickAccessUsedInChord = true;
+            }
+
+            var heldFor = DateTime.UtcNow - quickAccessDownAt;
+            var backPressed = back & ~lastBack;
+
             switch (ToggleMode)
             {
                 case GamepadToggle.QuickAccess:
-                    if (quickAccess && !lastQuickAccess)
+                    if (!quickAccess && lastQuickAccess &&
+                        !quickAccessUsedInChord && heldFor.TotalMilliseconds <= MaxQuickAccessTapMs)
+                        Raise(MenuCommand.Toggle);
+                    break;
+
+                case GamepadToggle.QuickAccessHold:
+                    if (quickAccess && !quickAccessUsedInChord && !quickAccessHoldFired &&
+                        heldFor.TotalMilliseconds >= QuickAccessHoldMs)
                     {
-                        quickAccessDownAt = DateTime.UtcNow;
-                        // "..." pressed while holding another button (e.g. Steam + "...")
-                        quickAccessUsedInChord = buttons0 != 0;
-                    }
-                    else if (quickAccess && buttons0 != 0)
-                    {
-                        // "..." used together with other buttons (e.g. Steam Controller shortcuts)
-                        quickAccessUsedInChord = true;
-                    }
-                    else if (!quickAccess && lastQuickAccess)
-                    {
-                        var heldFor = DateTime.UtcNow - quickAccessDownAt;
-                        if (!quickAccessUsedInChord && heldFor.TotalMilliseconds <= MaxQuickAccessTapMs)
-                            Raise(MenuCommand.Toggle);
+                        quickAccessHoldFired = true;
+                        Raise(MenuCommand.Toggle);
                     }
                     break;
 
-                case GamepadToggle.QuickAccessR1:
-                    if (quickAccess && pressed.HasFlag(SDCButton0.BTN_R1))
-                        Raise(MenuCommand.Toggle);
+                case GamepadToggle.L4:
+                    if (backPressed == BackButtons.L4 && back == BackButtons.L4 && !quickAccess) Raise(MenuCommand.Toggle);
+                    break;
+                case GamepadToggle.R4:
+                    if (backPressed == BackButtons.R4 && back == BackButtons.R4 && !quickAccess) Raise(MenuCommand.Toggle);
+                    break;
+                case GamepadToggle.L5:
+                    if (backPressed == BackButtons.L5 && back == BackButtons.L5 && !quickAccess) Raise(MenuCommand.Toggle);
+                    break;
+                case GamepadToggle.R5:
+                    if (backPressed == BackButtons.R5 && back == BackButtons.R5 && !quickAccess) Raise(MenuCommand.Toggle);
+                    break;
+                case GamepadToggle.L4R4:
+                    // Fires when the second of the two buttons goes down
+                    if (backPressed != 0 && back == (BackButtons.L4 | BackButtons.R4)) Raise(MenuCommand.Toggle);
                     break;
             }
+
+            lastBack = back;
         }
 
         private static MenuCommand? DirectionOf(SDCButton0 buttons)

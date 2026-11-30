@@ -19,7 +19,7 @@ listed on the right. Every tool can be switched on or off on its own.
 | 📈 | **Performance Overlay** | FPS, frame time graph, CPU/GPU/RAM/battery overlay through RivaTuner, with 6 levels from FPS only to Full |
 | ❄ | **Fan Control** | Fan curves: Default (firmware), Silent, SteamOS, Max. Shows live temperatures and RPM |
 | 🎮 | **Steam Controller** | Use the built-in controls as Xbox 360 or DualShock 4 controller (ViGEmBus), or as mouse and keyboard on the desktop, with shortcuts |
-| ⚙ | **Settings** | Switch tools on/off, choose how the menu opens, RivaTuner auto-start, Windows startup |
+| ⚙ | **Settings** | Windows startup, always on top, language (English/Russian), settings folder, menu buttons, tools on/off, RivaTuner auto-start |
 
 **RivaTuner Statistics Server** is started automatically when the overlay is on or an
 FPS limit is set. You can turn this off in Settings.
@@ -28,8 +28,8 @@ FPS limit is set. You can turn this off in Settings.
 
 | Input | Action |
 |-------|--------|
-| `···` (Quick Access), short press | Open or close the menu. Other options: hold `···` + `R1`, or off |
-| `Alt+F11` | Open or close the menu from the keyboard |
+| `···` (Quick Access), short press | Open or close the menu (default, can be changed) |
+| `Alt+F11` | Open or close the menu from the keyboard (default, can be changed) |
 | D-pad up/down, left stick | Move between options |
 | D-pad left/right | Change the value (slider, selector, switch) |
 | `A` | Toggle or select |
@@ -37,6 +37,27 @@ FPS limit is set. You can turn this off in Settings.
 | `L1` / `R1` | Previous / next tool |
 | Touch screen or mouse | Tap any option, drag sliders, tap outside the menu to close it |
 | `Shift+F11` / `Alt+Shift+F11` | Show/hide the overlay, cycle the overlay level |
+
+### Changing the menu button
+
+In **Settings → Menu** you can choose:
+
+- **Open With Controller**: `···` press (default), `···` hold, `···` + `R1`, back
+  buttons `L4`, `R4`, `L5`, `R5`, `L4` + `R4` together, or disabled.
+- **Keyboard Shortcut**: `Alt+F11` (default), `Ctrl+Alt+S`, `Ctrl+Alt+M`,
+  `Ctrl+Shift+F12`, `Ctrl+Alt+Home`, `Win+Alt+M`, or disabled. A custom shortcut can
+  be set with `ToggleHotKey` in the `[Host]` section of the settings file.
+
+Changes apply immediately.
+
+### General settings
+
+In **Settings → General**:
+
+- **Run On Windows Startup**
+- **Always On Top**: the menu stays above all windows and games (on by default)
+- **Language**: English or Russian (Русский). The default follows the Windows language.
+- **Open settings folder**: opens the folder with `SteamDeckToolsMenu.dll.ini` and game profiles
 
 While the menu is open, the controller input goes only to the menu, not to the game.
 The menu never takes focus from the game, so the game is not minimized or paused.

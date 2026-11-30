@@ -70,8 +70,8 @@ namespace SteamDeckToolsMenu
                 Log.TraceException("ModuleManager", module.Id, e);
 
                 var message = String.Format(
-                    "{0} could not be started and was disabled.\n\n{1}",
-                    module.Title, e.Message);
+                    "{0}: {1}\n\n{2}",
+                    Loc.T(module.Title), Loc.T("could not be started and was disabled."), e.Message);
 
                 // On application start the error is shown on the module page instead
                 if (interactive)

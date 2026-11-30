@@ -54,7 +54,7 @@ namespace SteamDeckToolsMenu.UI
         {
             menu.Items.Clear();
 
-            var open = new ToolStripMenuItem("&Open Menu") { Font = new System.Drawing.Font(menu.Font, System.Drawing.FontStyle.Bold) };
+            var open = new ToolStripMenuItem(Loc.T("Open Menu")) { Font = new System.Drawing.Font(menu.Font, System.Drawing.FontStyle.Bold) };
             open.Click += delegate { sidebar.ShowPanel(); };
             menu.Items.Add(open);
             menu.Items.Add(new ToolStripSeparator());
@@ -62,14 +62,14 @@ namespace SteamDeckToolsMenu.UI
             foreach (var module in modules.Modules)
             {
                 var m = module;
-                var item = new ToolStripMenuItem(m.Title) { Checked = m.IsRunning };
+                var item = new ToolStripMenuItem(Loc.T(m.Title)) { Checked = m.IsRunning };
                 item.Click += delegate { modules.SetEnabled(m, !m.IsRunning); };
                 menu.Items.Add(item);
             }
 
             menu.Items.Add(new ToolStripSeparator());
 
-            var exit = new ToolStripMenuItem("E&xit");
+            var exit = new ToolStripMenuItem(Loc.T("Exit"));
             exit.Click += delegate { ((App)System.Windows.Application.Current).ExitApplication(); };
             menu.Items.Add(exit);
         }

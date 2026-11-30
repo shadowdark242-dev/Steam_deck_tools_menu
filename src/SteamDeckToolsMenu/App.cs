@@ -27,11 +27,14 @@ namespace SteamDeckToolsMenu
             using var mutex = new Mutex(true, MutexName, out bool createdNew);
             if (!createdNew)
             {
-                MessageBox.Show("Steam Deck Tools Menu is already running.\n\nPress \"...\" (Quick Access) or Alt+F11 to open it.",
+                Loc.Language = HostSettings.Default.Language;
+                MessageBox.Show(Loc.T("Steam Deck Tools Menu is already running.") + "\n\n" +
+                    Loc.T("Press the menu button or keyboard shortcut to open it."),
                     App.TitleWithVersion, MessageBoxButton.OK, MessageBoxImage.Information);
                 return 1;
             }
 
+            Loc.Language = HostSettings.Default.Language;
             Log.CleanupLogFiles(DateTime.UtcNow.AddDays(-7));
             Log.LogToFile = true;
 
@@ -107,6 +110,8 @@ namespace SteamDeckToolsMenu
         private ModuleManager? modules;
         private SidebarWindow? sidebar;
         private GamepadInput? gamepad;
+        private HotKey? hotKey;
+        private bool hotKeyFailed;
         private TrayIcon? tray;
         private readonly StartupManager startupManager = new StartupManager(Title, "Starts Steam Deck Tools Menu on Windows startup.");
 
@@ -142,11 +147,15 @@ namespace SteamDeckToolsMenu
                 steamController
             });
 
-            sidebar = new SidebarWindow(BuildPages(), HostSettings.Default.LastPage);
+            sidebar = new SidebarWindow(BuildPages(), HostSettings.Default.LastPage)
+            {
+                AlwaysOnTop = HostSettings.Default.AlwaysOnTop
+            };
             sidebar.PanelVisibilityChanged += OnPanelVisibilityChanged;
+            Loc.LanguageChanged += () => sidebar.Relocalize();
 
             tray = new TrayIcon(modules, sidebar);
-            steamController.Notify = (message, warning) => tray.ShowBalloon(message, warning);
+            steamController.Notify = (message, warning) => tray.ShowBalloon(Loc.T(message), warning);
 
             modules.StartEnabled();
 
@@ -156,13 +165,13 @@ namespace SteamDeckToolsMenu
             };
             gamepad.Command += (command) => sidebar.HandleCommand(command);
 
-            if (!GlobalHotKey.RegisterHotKey(HostSettings.Default.ToggleHotKey, () => sidebar.TogglePanel()))
-                Log.TraceLine("Failed to register hot key: {0}", HostSettings.Default.ToggleHotKey);
+            hotKey = new HotKey(() => sidebar.TogglePanel());
+            hotKeyFailed = !hotKey.Set(HostSettings.Default.ToggleHotKey);
 
             if (!HostSettings.Default.FirstRunCompleted)
             {
                 HostSettings.Default.FirstRunCompleted = true;
-                tray.ShowBalloon("Press \"...\" (Quick Access) on the Steam Deck or Alt+F11 to open the menu.", false);
+                tray.ShowBalloon(Loc.T("Press \"...\" (Quick Access) on the Steam Deck or Alt+F11 to open the menu."), false);
             }
         }
 
@@ -214,6 +223,7 @@ namespace SteamDeckToolsMenu
                 new ToggleOption()
                 {
                     Label = "Enable " + module.Title,
+                    // translated as a whole, e.g. "Enable Fan Control"
                     Description = module.Description,
                     Get = () => module.IsRunning,
                     Set = (value) => modules!.SetEnabled(module, value)
@@ -236,6 +246,89 @@ namespace SteamDeckToolsMenu
         {
             var options = new List<ModuleOption>()
             {
+                new HeaderOption() { Label = "General" },
+                new ToggleOption()
+                {
+                    Label = "Run On Windows Startup",
+                    IsVisible = () => startupManager.IsAvailable,
+                    Get = () => startupManager.Startup,
+                    Set = (value) => startupManager.Startup = value
+                },
+                new ToggleOption()
+                {
+                    Label = "Always On Top",
+                    Description = "Keep the menu above other windows and games",
+                    Get = () => HostSettings.Default.AlwaysOnTop,
+                    Set = (value) =>
+                    {
+                        HostSettings.Default.AlwaysOnTop = value;
+                        if (sidebar is not null)
+                            sidebar.AlwaysOnTop = value;
+                    }
+                },
+                new ChoiceOption()
+                {
+                    Label = "Language",
+                    Style = ChoiceStyle.Selector,
+                    Choices = () => Enum.GetValues<UILanguage>().Select(Loc.DisplayName).ToList(),
+                    Get = () => Loc.DisplayName(HostSettings.Default.Language),
+                    Set = (value) =>
+                    {
+                        var language = Enum.GetValues<UILanguage>().First((l) => Loc.DisplayName(l) == value);
+                        HostSettings.Default.Language = language;
+                        // Rebuild after the current input event has been handled
+                        Dispatcher.BeginInvoke(() => Loc.Set(language));
+                    }
+                },
+                new ActionOption()
+                {
+                    Label = "Open settings folder",
+                    ButtonText = "Open",
+                    Invoke = () => Dependencies.OpenLink(HostSettings.Default.SettingsFolder)
+                },
+
+                new HeaderOption() { Label = "Menu" },
+                new ChoiceOption()
+                {
+                    Label = "Open With Controller",
+                    Description = "Button that opens and closes the menu",
+                    Style = ChoiceStyle.Selector,
+                    Choices = () => Enum.GetNames<GamepadToggle>(),
+                    Get = () => HostSettings.Default.GamepadToggle.ToString(),
+                    Set = (value) =>
+                    {
+                        HostSettings.Default.GamepadToggle = Enum.Parse<GamepadToggle>(value);
+                        if (gamepad is not null)
+                            gamepad.ToggleMode = HostSettings.Default.GamepadToggle;
+                    }
+                },
+                new ChoiceOption()
+                {
+                    Label = "Keyboard Shortcut",
+                    Style = ChoiceStyle.Selector,
+                    Choices = () => HotKey.Presets.Contains(HostSettings.Default.ToggleHotKey)
+                        ? HotKey.Presets
+                        : HotKey.Presets.Prepend(HostSettings.Default.ToggleHotKey).ToList(),
+                    Get = () => HostSettings.Default.ToggleHotKey,
+                    Set = (value) =>
+                    {
+                        HostSettings.Default.ToggleHotKey = value;
+                        hotKeyFailed = hotKey is not null && !hotKey.Set(value);
+                    }
+                },
+                new InfoOption()
+                {
+                    Label = "Warning",
+                    IsVisible = () => hotKeyFailed,
+                    Value = () => Loc.T("This shortcut is used by another application")
+                },
+                new ToggleOption()
+                {
+                    Label = "Close When Tapping Outside",
+                    Get = () => HostSettings.Default.HideOnClickOutside,
+                    Set = (value) => HostSettings.Default.HideOnClickOutside = value
+                },
+
                 new HeaderOption() { Label = "Tools" }
             };
 
@@ -252,33 +345,6 @@ namespace SteamDeckToolsMenu
 
             options.AddRange(new ModuleOption[]
             {
-                new HeaderOption() { Label = "Menu" },
-                new ChoiceOption()
-                {
-                    Label = "Open With Controller",
-                    Description = "QuickAccess: press \"...\". QuickAccessR1: hold \"...\" and press R1",
-                    Style = ChoiceStyle.Selector,
-                    Choices = () => Enum.GetNames<GamepadToggle>(),
-                    Get = () => HostSettings.Default.GamepadToggle.ToString(),
-                    Set = (value) =>
-                    {
-                        HostSettings.Default.GamepadToggle = Enum.Parse<GamepadToggle>(value);
-                        if (gamepad is not null)
-                            gamepad.ToggleMode = HostSettings.Default.GamepadToggle;
-                    }
-                },
-                new InfoOption()
-                {
-                    Label = "Keyboard Shortcut",
-                    Value = () => HostSettings.Default.ToggleHotKey
-                },
-                new ToggleOption()
-                {
-                    Label = "Close When Tapping Outside",
-                    Get = () => HostSettings.Default.HideOnClickOutside,
-                    Set = (value) => HostSettings.Default.HideOnClickOutside = value
-                },
-
                 new HeaderOption() { Label = "RivaTuner Statistics Server" },
                 new ToggleOption()
                 {
@@ -305,13 +371,6 @@ namespace SteamDeckToolsMenu
                 },
 
                 new HeaderOption() { Label = "Application" },
-                new ToggleOption()
-                {
-                    Label = "Run On Windows Startup",
-                    IsVisible = () => startupManager.IsAvailable,
-                    Get = () => startupManager.Startup,
-                    Set = (value) => startupManager.Startup = value
-                },
                 new ToggleOption()
                 {
                     Label = "Anti-Cheat Warnings",
@@ -357,6 +416,8 @@ namespace SteamDeckToolsMenu
             sidebar?.HidePanel();
             using (gamepad) { }
             gamepad = null;
+            using (hotKey) { }
+            hotKey = null;
 
             // Reverts fan to firmware control, stops controller emulation...
             using (modules) { }

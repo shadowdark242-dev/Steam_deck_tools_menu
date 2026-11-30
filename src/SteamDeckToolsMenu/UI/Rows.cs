@@ -55,7 +55,7 @@ namespace SteamDeckToolsMenu.UI
 
             LabelText = new TextBlock()
             {
-                Text = option.Label,
+                Text = Loc.T(option.Label),
                 Foreground = Theme.Text,
                 FontFamily = Theme.Font,
                 FontSize = Theme.LabelSize,
@@ -66,7 +66,7 @@ namespace SteamDeckToolsMenu.UI
 
             DescriptionText = new TextBlock()
             {
-                Text = option.Description ?? "",
+                Text = Loc.T(option.Description ?? ""),
                 Foreground = Theme.TextSecondary,
                 FontFamily = Theme.Font,
                 FontSize = Theme.DescriptionSize,
@@ -234,7 +234,7 @@ namespace SteamDeckToolsMenu.UI
         {
             BorderThickness = new Thickness(0);
             Padding = new Thickness(Theme.SidePadding, 20, Theme.SidePadding, 6);
-            LabelText.Text = option.Label.ToUpperInvariant();
+            LabelText.Text = Loc.T(option.Label).ToUpperInvariant();
             LabelText.FontSize = Theme.HeaderSize;
             LabelText.FontWeight = FontWeights.SemiBold;
             LabelText.Foreground = Theme.TextDim;
@@ -279,7 +279,7 @@ namespace SteamDeckToolsMenu.UI
                 Visibility = Visibility.Collapsed;
                 return;
             }
-            valueText.Text = value;
+            valueText.Text = Loc.T(value);
         }
     }
 
@@ -438,10 +438,10 @@ namespace SteamDeckToolsMenu.UI
 
             choices = Safe(() => choice.Choices()) ?? new List<string>();
             current = Safe(() => choice.Get());
-            valueText.Text = current ?? "—";
+            valueText.Text = current is null ? "—" : Loc.T(current);
 
             var hint = choice.Hint is null ? null : Safe(() => choice.Hint());
-            hintText.Text = hint ?? "";
+            hintText.Text = Loc.T(hint ?? "");
             hintText.Visibility = hint is null ? Visibility.Collapsed : Visibility.Visible;
         }
 
@@ -464,7 +464,7 @@ namespace SteamDeckToolsMenu.UI
             var target = choices[index];
             Guard(Option.Label, () => choice.Set(target));
             current = target;
-            valueText.Text = target;
+            valueText.Text = Loc.T(target);
             Dispatcher.BeginInvoke(Refresh, System.Windows.Threading.DispatcherPriority.Background);
         }
     }
@@ -614,10 +614,10 @@ namespace SteamDeckToolsMenu.UI
 
             var current = Safe(() => choice.Get());
             index = current is null ? -1 : choices.ToList().IndexOf(current);
-            valueText.Text = current ?? "—";
+            valueText.Text = current is null ? "—" : Loc.T(current);
 
             var hint = choice.Hint is null ? null : Safe(() => choice.Hint());
-            hintText.Text = hint ?? "";
+            hintText.Text = Loc.T(hint ?? "");
             hintText.Visibility = hint is null ? Visibility.Collapsed : Visibility.Visible;
 
             Render();
@@ -636,7 +636,7 @@ namespace SteamDeckToolsMenu.UI
             {
                 var label = new TextBlock()
                 {
-                    Text = choices[i].ToUpperInvariant(),
+                    Text = Loc.T(choices[i]).ToUpperInvariant(),
                     Foreground = Theme.TextSecondary,
                     FontFamily = Theme.Font,
                     FontSize = 12,
@@ -659,7 +659,7 @@ namespace SteamDeckToolsMenu.UI
             trackFill.Width = Math.Max(0, fraction * usable);
 
             if (dragIndex is not null && dragIndex.Value < choices.Count)
-                valueText.Text = choices[dragIndex.Value];
+                valueText.Text = Loc.T(choices[dragIndex.Value]);
 
             foreach (TextBlock label in ticks.Children)
             {
@@ -680,7 +680,7 @@ namespace SteamDeckToolsMenu.UI
             var target = choices[newIndex];
             Guard(Option.Label, () => choice.Set(target));
             index = newIndex;
-            valueText.Text = target;
+            valueText.Text = Loc.T(target);
             Render();
             Dispatcher.BeginInvoke(Refresh, System.Windows.Threading.DispatcherPriority.Background);
         }
@@ -723,7 +723,7 @@ namespace SteamDeckToolsMenu.UI
                 Cursor = Cursors.Hand,
                 Child = new TextBlock()
                 {
-                    Text = option.ButtonText,
+                    Text = Loc.T(option.ButtonText),
                     Foreground = Theme.Text,
                     FontFamily = Theme.Font,
                     FontSize = Theme.DescriptionSize + 1,

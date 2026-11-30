@@ -2,12 +2,22 @@ using CommonHelpers;
 
 namespace SteamDeckToolsMenu
 {
+    /// <summary>Controller button that opens and closes the menu.</summary>
     public enum GamepadToggle
     {
-        /// <summary>Short press of the "..." (Quick Access) button, like in SteamOS.</summary>
+        /// <summary>Short press of the "..." (Quick Access) button, like in SteamOS. Default.</summary>
         QuickAccess,
+        /// <summary>Hold "..." for a moment.</summary>
+        QuickAccessHold,
         /// <summary>Hold "..." and press R1.</summary>
         QuickAccessR1,
+        /// <summary>Back buttons.</summary>
+        L4,
+        R4,
+        L5,
+        R5,
+        /// <summary>Press L4 and R4 together.</summary>
+        L4R4,
         Disabled
     }
 
@@ -41,6 +51,24 @@ namespace SteamDeckToolsMenu
         {
             get { return Get<GamepadToggle>("GamepadToggle", GamepadToggle.QuickAccess); }
             set { Set("GamepadToggle", value); }
+        }
+
+        public bool AlwaysOnTop
+        {
+            get { return Get<bool>("AlwaysOnTop", true); }
+            set { Set("AlwaysOnTop", value); }
+        }
+
+        public UILanguage Language
+        {
+            get { return Get<UILanguage>("Language", Loc.SystemDefault); }
+            set { Set("Language", value); }
+        }
+
+        /// <summary>Folder with the settings file and game profiles.</summary>
+        public string SettingsFolder
+        {
+            get { return Path.GetDirectoryName(ConfigFile) ?? AppContext.BaseDirectory; }
         }
 
         public bool AutoStartRTSS

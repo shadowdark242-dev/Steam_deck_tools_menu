@@ -8,3 +8,7 @@
 - Each tool can be enabled or disabled at runtime.
 - RivaTuner Statistics Server starts automatically when needed.
 - .NET 8, no auto-updater and no crash telemetry.
+- Selectable menu button: `···` (default), `···` hold, `···` + R1, back buttons,
+  L4 + R4; selectable keyboard shortcut. Changes apply without restart.
+- General settings: run on Windows startup, always on top, language
+  (English/Russian), open settings folder.

@@ -30,6 +30,8 @@ namespace SteamDeckToolsMenu.UI
         private readonly StackPanel rowsPanel = new StackPanel();
         private readonly ScrollViewer scroller;
         private readonly Grid root;
+        private Border footer;
+        private bool alwaysOnTop = true;
         private readonly DispatcherTimer refreshTimer;
         private readonly DispatcherTimer outsideClickTimer;
 
@@ -99,7 +101,7 @@ namespace SteamDeckToolsMenu.UI
             };
             content.Children.Add(scroller);
 
-            var footer = CreateFooter();
+            footer = CreateFooter();
             Grid.SetRow(footer, 1);
             Grid.SetColumnSpan(footer, 2);
             root.Children.Add(footer);
@@ -144,7 +146,7 @@ namespace SteamDeckToolsMenu.UI
                 Background = Brushes.Transparent,
                 Child = icon,
                 Cursor = Cursors.Hand,
-                ToolTip = page.Title
+                ToolTip = Loc.T(page.Title)
             };
             button.MouseLeftButtonUp += delegate { SelectPage(index); };
             railButtons.Add(button);
@@ -155,9 +157,9 @@ namespace SteamDeckToolsMenu.UI
         {
             var panel = new DockPanel() { LastChildFill = false, Margin = new Thickness(20, 0, 20, 0) };
 
-            panel.Children.Add(CreateHint("L1 R1", "PAGE", Dock.Left));
-            panel.Children.Add(CreateHint("B", "BACK", Dock.Right));
-            panel.Children.Add(CreateHint("A", "SELECT", Dock.Right));
+            panel.Children.Add(CreateHint("L1 R1", Loc.T("PAGE"), Dock.Left));
+            panel.Children.Add(CreateHint("B", Loc.T("BACK"), Dock.Right));
+            panel.Children.Add(CreateHint("A", Loc.T("SELECT"), Dock.Right));
 
             return new Border()
             {
@@ -280,7 +282,39 @@ namespace SteamDeckToolsMenu.UI
             var handle = new WindowInteropHelper(this).Handle;
             if (handle == IntPtr.Zero)
                 return;
-            SetWindowPos(handle, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE | SWP_SHOWWINDOW);
+            SetWindowPos(handle, alwaysOnTop ? HWND_TOPMOST : HWND_TOP, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE | SWP_SHOWWINDOW);
+        }
+
+        /// <summary>
+        /// Keeps the menu above all windows (default). When off, the menu opens
+        /// on top but other windows may cover it later.
+        /// </summary>
+        public bool AlwaysOnTop
+        {
+            get => alwaysOnTop;
+            set
+            {
+                alwaysOnTop = value;
+                Topmost = value;
+                if (IsPanelVisible)
+                    BringToTop();
+            }
+        }
+
+        /// <summary>Rebuilds texts after the language was changed.</summary>
+        public void Relocalize()
+        {
+            root.Children.Remove(footer);
+            footer = CreateFooter();
+            Grid.SetRow(footer, 1);
+            Grid.SetColumnSpan(footer, 2);
+            root.Children.Add(footer);
+
+            for (int i = 0; i < railButtons.Count; i++)
+                railButtons[i].ToolTip = Loc.T(pages[i].Title);
+
+            if (IsPanelVisible)
+                BuildPage();
         }
 
         /// <summary>Hide when the user taps or clicks anywhere outside of the panel.</summary>
@@ -326,7 +360,7 @@ namespace SteamDeckToolsMenu.UI
         {
             var handle = new WindowInteropHelper(this).Handle;
             var style = GetWindowLongPtr(handle, GWL_EXSTYLE).ToInt64();
-            style |= WS_EX_NOACTIVATE | WS_EX_TOOLWINDOW | WS_EX_TOPMOST;
+            style |= WS_EX_NOACTIVATE | WS_EX_TOOLWINDOW;
             SetWindowLongPtr(handle, GWL_EXSTYLE, new IntPtr(style));
         }
 
@@ -348,7 +382,7 @@ namespace SteamDeckToolsMenu.UI
         public void BuildPage()
         {
             var page = pages[pageIndex];
-            titleText.Text = page.Title;
+            titleText.Text = Loc.T(page.Title);
             pageRevision = page.Revision?.Invoke();
 
             for (int i = 0; i < railButtons.Count; i++)
@@ -549,8 +583,8 @@ namespace SteamDeckToolsMenu.UI
         private const int GWL_EXSTYLE = -20;
         private const long WS_EX_NOACTIVATE = 0x08000000L;
         private const long WS_EX_TOOLWINDOW = 0x00000080L;
-        private const long WS_EX_TOPMOST = 0x00000008L;
         private static readonly IntPtr HWND_TOPMOST = new IntPtr(-1);
+        private static readonly IntPtr HWND_TOP = IntPtr.Zero;
         private const uint SWP_NOSIZE = 0x0001;
         private const uint SWP_NOMOVE = 0x0002;
         private const uint SWP_NOACTIVATE = 0x0010;
