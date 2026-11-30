@@ -68,6 +68,26 @@ In **Settings → Menu** you can choose:
 
 Changes apply immediately.
 
+### Steam Big Picture also uses the `···` button
+
+If Steam reads the Steam Deck controller directly (Steam Input), Steam Big Picture
+opens **its own** Quick Access menu on `···` at the same time as this menu, and both
+react to the buttons. Steam reads the controller itself, so another application
+cannot take the button away from it. Use one of these:
+
+1. **Recommended:** open **Steam Controller → Configure Steam integration** and choose
+   *Use X360/DS4 Controller with Steam*. Steam then sees only the virtual Xbox 360 /
+   DualShock 4 controller, which has no `···` button, so only this menu opens. The
+   Steam button still opens Steam (it is sent as the Xbox Guide button).
+   - This closes Steam once to change its configuration.
+   - Per-game Steam Input layouts are not used; games get a standard controller.
+   - Keep the **Steam Controller** tool enabled.
+2. Keep Steam Input and choose another button in **Settings → Menu → Open With
+   Controller**, for example `L4` + `R4` or a single back button, which Steam does not
+   use by default.
+
+The menu shows a warning in **Settings → Menu** when Steam reads the controller directly.
+
 ### General settings
 
 In **Settings → General**:
