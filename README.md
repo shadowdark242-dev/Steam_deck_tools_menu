@@ -47,12 +47,13 @@ FPS limit is set. You can turn this off in Settings.
 |-------|--------|
 | `···` (Quick Access), short press | Open or close the menu (default, can be changed) |
 | `Alt+F11` | Open or close the menu from the keyboard (default, can be changed) |
-| D-pad up/down, left stick | Move between options |
-| D-pad left/right | Change the value (slider, selector, switch) |
+| D-pad up/down, left stick | Move between options (or between tools when the tool icons are focused) |
+| D-pad left/right | Change the value of a slider or selector |
+| D-pad left (on other options) | Move to the tool icons on the left, like in SteamOS; right or `A` goes back |
 | `A` | Toggle or select |
 | `B` | Close the menu |
 | `L1` / `R1` | Previous / next tool |
-| Touch screen or mouse | Tap any option, drag sliders, tap outside the menu to close it |
+| Touch screen or mouse | Tap any option, drag sliders, drag the list or use the mouse wheel to scroll, tap outside the menu to close it |
 | `Shift+F11` / `Alt+Shift+F11` | Show/hide the overlay, cycle the overlay level |
 
 ### Changing the menu button

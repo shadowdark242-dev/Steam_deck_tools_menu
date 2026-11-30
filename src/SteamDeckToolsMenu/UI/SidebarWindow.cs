@@ -38,6 +38,12 @@ namespace SteamDeckToolsMenu.UI
         private List<RowBase> rows = new List<RowBase>();
         private int pageIndex;
         private int rowIndex = -1;
+        private bool railFocused;
+
+        // Drag-to-scroll state (mouse and touch)
+        private Point? dragStart;
+        private double dragStartOffset;
+        private bool dragging;
         private object? pageRevision;
         private bool mouseWasDown;
 
@@ -96,10 +102,12 @@ namespace SteamDeckToolsMenu.UI
                 Content = rowsPanel,
                 VerticalScrollBarVisibility = ScrollBarVisibility.Hidden,
                 HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled,
-                PanningMode = PanningMode.VerticalOnly,
+                // Touch is promoted to mouse input and handled by the drag-to-scroll below
+                PanningMode = PanningMode.None,
                 Focusable = false
             };
             content.Children.Add(scroller);
+            EnableDragScrolling();
 
             footer = CreateFooter();
             Grid.SetRow(footer, 1);
@@ -107,7 +115,14 @@ namespace SteamDeckToolsMenu.UI
             root.Children.Add(footer);
 
             refreshTimer = new DispatcherTimer() { Interval = TimeSpan.FromMilliseconds(500) };
-            refreshTimer.Tick += delegate { RefreshPage(); };
+            refreshTimer.Tick += delegate
+            {
+                RefreshPage();
+                // Other top-most windows (Steam Big Picture, taskbar...) may have
+                // moved above the menu: put it back on top while it is open.
+                if (IsPanelVisible && alwaysOnTop)
+                    BringToTop();
+            };
 
             outsideClickTimer = new DispatcherTimer() { Interval = TimeSpan.FromMilliseconds(50) };
             outsideClickTimer.Tick += delegate { CheckOutsideClick(); };
@@ -148,7 +163,11 @@ namespace SteamDeckToolsMenu.UI
                 Cursor = Cursors.Hand,
                 ToolTip = Loc.T(page.Title)
             };
-            button.MouseLeftButtonUp += delegate { SelectPage(index); };
+            button.MouseLeftButtonUp += delegate
+            {
+                railFocused = false;
+                SelectPage(index);
+            };
             railButtons.Add(button);
             return button;
         }
@@ -227,6 +246,7 @@ namespace SteamDeckToolsMenu.UI
 
             PositionWindow();
             IsPanelVisible = true;
+            railFocused = false;
 
             // Let modules refresh their state before the rows are built
             PanelVisibilityChanged?.Invoke(true);
@@ -385,13 +405,7 @@ namespace SteamDeckToolsMenu.UI
             titleText.Text = Loc.T(page.Title);
             pageRevision = page.Revision?.Invoke();
 
-            for (int i = 0; i < railButtons.Count; i++)
-            {
-                railButtons[i].Background = i == pageIndex ? Theme.RailSelected : Brushes.Transparent;
-                var icon = (TextBlock)railButtons[i].Child;
-                icon.Foreground = i == pageIndex ? Theme.Text : Theme.TextSecondary;
-                railButtons[i].Opacity = pages[i].IsDimmed?.Invoke() == true ? 0.45 : 1.0;
-            }
+            UpdateRail();
 
             int keepRow = rowIndex;
             rowsPanel.Children.Clear();
@@ -421,7 +435,11 @@ namespace SteamDeckToolsMenu.UI
                     continue;
                 }
 
-                row.Pointed += (r) => HighlightRow(rows.IndexOf(r), false);
+                row.Pointed += (r) =>
+                {
+                    SetRailFocus(false);
+                    HighlightRow(rows.IndexOf(r), false);
+                };
                 rows.Add(row);
                 rowsPanel.Children.Add(row);
             }
@@ -438,6 +456,99 @@ namespace SteamDeckToolsMenu.UI
 
             if (keepRow < 0)
                 scroller.ScrollToTop();
+
+            if (railFocused && rowIndex >= 0 && rowIndex < rows.Count)
+                rows[rowIndex].IsHighlighted = false;
+        }
+
+        /// <summary>
+        /// Selected page in the rail. When the rail has the gamepad focus (like in
+        /// SteamOS after pressing left), the selected icon is highlighted brighter
+        /// and marked with an accent bar.
+        /// </summary>
+        private void UpdateRail()
+        {
+            for (int i = 0; i < railButtons.Count; i++)
+            {
+                bool selected = i == pageIndex;
+                railButtons[i].Background = !selected ? Brushes.Transparent
+                    : railFocused ? Theme.RowHighlight : Theme.RailSelected;
+                railButtons[i].BorderBrush = Theme.Accent;
+                railButtons[i].BorderThickness = new Thickness(selected && railFocused ? 4 : 0, 0, 0, 0);
+                var icon = (TextBlock)railButtons[i].Child;
+                icon.Foreground = selected ? Theme.Text : Theme.TextSecondary;
+                railButtons[i].Opacity = pages[i].IsDimmed?.Invoke() == true ? 0.45 : 1.0;
+            }
+        }
+
+        private void SetRailFocus(bool focused)
+        {
+            if (railFocused == focused)
+                return;
+
+            railFocused = focused;
+            UpdateRail();
+
+            if (rowIndex >= 0 && rowIndex < rows.Count)
+                rows[rowIndex].IsHighlighted = !focused;
+            else if (!focused)
+                MoveSelection(1);
+        }
+
+        private void EnableDragScrolling()
+        {
+            scroller.PreviewMouseLeftButtonDown += (s, e) =>
+            {
+                dragStart = e.GetPosition(scroller);
+                dragStartOffset = scroller.VerticalOffset;
+                dragging = false;
+            };
+            scroller.PreviewMouseMove += (s, e) =>
+            {
+                if (dragStart is null)
+                    return;
+                if (e.LeftButton != MouseButtonState.Pressed)
+                {
+                    dragStart = null;
+                    return;
+                }
+                // A slider is being dragged
+                if (Mouse.Captured is not null && Mouse.Captured != scroller)
+                    return;
+
+                double dy = e.GetPosition(scroller).Y - dragStart.Value.Y;
+                if (!dragging && Math.Abs(dy) > 8)
+                {
+                    dragging = true;
+                    scroller.CaptureMouse();
+                }
+                if (dragging)
+                {
+                    scroller.ScrollToVerticalOffset(dragStartOffset - dy);
+                    e.Handled = true;
+                }
+            };
+            scroller.PreviewMouseLeftButtonUp += (s, e) =>
+            {
+                if (dragging)
+                {
+                    // Do not treat the end of a drag as a tap on the row below the finger
+                    scroller.ReleaseMouseCapture();
+                    e.Handled = true;
+                }
+                dragging = false;
+                dragStart = null;
+            };
+            scroller.LostMouseCapture += delegate
+            {
+                dragging = false;
+                dragStart = null;
+            };
+            scroller.PreviewMouseWheel += (s, e) =>
+            {
+                scroller.ScrollToVerticalOffset(scroller.VerticalOffset - e.Delta);
+                e.Handled = true;
+            };
         }
 
         private void RefreshPage()
@@ -453,13 +564,12 @@ namespace SteamDeckToolsMenu.UI
                 return;
             }
 
-            for (int i = 0; i < railButtons.Count; i++)
-                railButtons[i].Opacity = pages[i].IsDimmed?.Invoke() == true ? 0.45 : 1.0;
+            UpdateRail();
 
             RefreshRows();
 
             // The highlighted row might have been hidden
-            if (rowIndex >= 0 && rowIndex < rows.Count && rows[rowIndex].Visibility != Visibility.Visible)
+            if (!railFocused && rowIndex >= 0 && rowIndex < rows.Count && rows[rowIndex].Visibility != Visibility.Visible)
                 MoveSelection(1);
         }
 
@@ -567,20 +677,40 @@ namespace SteamDeckToolsMenu.UI
 
             switch (command)
             {
+                // Like SteamOS: left moves to the tab rail (unless a slider or
+                // selector is focused, then it changes the value), up/down in the
+                // rail switch tabs, right or A goes back into the options.
                 case MenuCommand.Up:
-                    MoveSelection(-1);
+                    if (railFocused)
+                        SelectPage(Math.Max(0, pageIndex - 1));
+                    else
+                        MoveSelection(-1);
                     break;
                 case MenuCommand.Down:
-                    MoveSelection(1);
+                    if (railFocused)
+                        SelectPage(Math.Min(pages.Count - 1, pageIndex + 1));
+                    else
+                        MoveSelection(1);
                     break;
                 case MenuCommand.Left:
-                    CurrentRow?.Adjust(-1);
+                    if (railFocused)
+                        break;
+                    if (CurrentRow?.HandlesHorizontal == true)
+                        CurrentRow.Adjust(-1);
+                    else
+                        SetRailFocus(true);
                     break;
                 case MenuCommand.Right:
-                    CurrentRow?.Adjust(1);
+                    if (railFocused)
+                        SetRailFocus(false);
+                    else if (CurrentRow?.HandlesHorizontal == true)
+                        CurrentRow.Adjust(1);
                     break;
                 case MenuCommand.Accept:
-                    CurrentRow?.Accept();
+                    if (railFocused)
+                        SetRailFocus(false);
+                    else
+                        CurrentRow?.Accept();
                     break;
                 case MenuCommand.Back:
                     HidePanel();

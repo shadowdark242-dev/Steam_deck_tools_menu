@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.2 - Unreleased
+
+- D-pad left moves to the tool icons like in SteamOS; up/down there switch tools,
+  right or A returns to the options. Left/right still change sliders and selectors.
+- Scroll the option list by dragging with touch or mouse, or with the mouse wheel.
+- The menu re-asserts "always on top" while it is open, so Steam Big Picture or
+  other top-most windows do not cover it.
+
 ## 0.1.1 - 2026-11-30
 
 - Fixed slider labels moving and overlapping on every refresh.

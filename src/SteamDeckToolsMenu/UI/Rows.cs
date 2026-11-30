@@ -27,6 +27,10 @@ namespace SteamDeckToolsMenu.UI
 
         public virtual bool IsSelectable => true;
 
+        /// <summary>True when left/right change the value (sliders, selectors).
+        /// Otherwise left moves the gamepad focus to the tab rail.</summary>
+        public virtual bool HandlesHorizontal => false;
+
         public bool IsHighlighted
         {
             get => highlighted;
@@ -358,6 +362,8 @@ namespace SteamDeckToolsMenu.UI
 
     internal sealed class SelectorRow : RowBase
     {
+        public override bool HandlesHorizontal => true;
+
         private readonly ChoiceOption choice;
         private readonly TextBlock valueText;
         private readonly TextBlock hintText;
@@ -471,6 +477,8 @@ namespace SteamDeckToolsMenu.UI
 
     internal sealed class SliderRow : RowBase
     {
+        public override bool HandlesHorizontal => true;
+
         private const double ThumbSize = 26;
         private const int MaxTickLabels = 8;
 
