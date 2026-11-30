@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.1.1 - Unreleased
+## 0.1.1 - 2026-11-30
 
 - Fixed slider labels moving and overlapping on every refresh.
 - Long labels that do not fit under a slider are hidden; the value is shown above it.
