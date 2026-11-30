@@ -1,0 +1,14 @@
+<Project>
+  <!-- UseWPF removes System.IO from implicit usings (after props are evaluated);
+       upstream code relies on it, so add it back here. -->
+  <ItemGroup>
+    <Using Include="System.IO" />
+  </ItemGroup>
+
+  <!-- The WPF host uses WinForms only for the tray icon and dialogs:
+       keep WPF types (Brush, Application...) unambiguous there. -->
+  <ItemGroup Condition=" '$(MSBuildProjectName)' == 'SteamDeckToolsMenu' ">
+    <Using Remove="System.Drawing" />
+    <Using Remove="System.Windows.Forms" />
+  </ItemGroup>
+</Project>

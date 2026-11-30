@@ -1,0 +1,115 @@
+# Steam Deck Tools Menu
+
+**All [Steam Deck Tools](https://github.com/ayufan/steam-deck-tools) in one app, with a
+SteamOS-style Quick Access side bar for Windows on the Steam Deck.**
+
+Press the **`···` (Quick Access)** button on the Steam Deck and a side bar slides in
+from the right, like in SteamOS. Each icon on the left is one tool. Its options are
+listed on the right. Every tool can be switched on or off on its own.
+
+> **This software is provided on a best-effort basis.** It changes TDP, clocks and fan
+> speed through kernel-level access. Read [Risks and anti-cheat](#risks-and-anti-cheat)
+> before you use it.
+
+## Tools
+
+| Icon | Tool | What it does |
+|------|------|--------------|
+| ⚡ | **Power Control** | TDP limit, GPU and CPU clocks, SMT, brightness, volume, resolution, refresh rate, FPS limit, GPU scaling, colors, battery charge limit, per-game profiles |
+| 📈 | **Performance Overlay** | FPS, frame time graph, CPU/GPU/RAM/battery overlay through RivaTuner, with 6 levels from FPS only to Full |
+| ❄ | **Fan Control** | Fan curves: Default (firmware), Silent, SteamOS, Max. Shows live temperatures and RPM |
+| 🎮 | **Steam Controller** | Use the built-in controls as Xbox 360 or DualShock 4 controller (ViGEmBus), or as mouse and keyboard on the desktop, with shortcuts |
+| ⚙ | **Settings** | Switch tools on/off, choose how the menu opens, RivaTuner auto-start, Windows startup |
+
+**RivaTuner Statistics Server** is started automatically when the overlay is on or an
+FPS limit is set. You can turn this off in Settings.
+
+## Controls
+
+| Input | Action |
+|-------|--------|
+| `···` (Quick Access), short press | Open or close the menu. Other options: hold `···` + `R1`, or off |
+| `Alt+F11` | Open or close the menu from the keyboard |
+| D-pad up/down, left stick | Move between options |
+| D-pad left/right | Change the value (slider, selector, switch) |
+| `A` | Toggle or select |
+| `B` | Close the menu |
+| `L1` / `R1` | Previous / next tool |
+| Touch screen or mouse | Tap any option, drag sliders, tap outside the menu to close it |
+| `Shift+F11` / `Alt+Shift+F11` | Show/hide the overlay, cycle the overlay level |
+
+While the menu is open, the controller input goes only to the menu, not to the game.
+The menu never takes focus from the game, so the game is not minimized or paused.
+
+## Requirements
+
+- Steam Deck (LCD or OLED) running **Windows 10 or 11**
+- [.NET Desktop Runtime 8.0 (x64)](https://dotnet.microsoft.com/download/dotnet/8.0)
+- [Microsoft Visual C++ Redistributable (x64)](https://aka.ms/vs/17/release/vc_redist.x64.exe)
+- [ViGEmBus](https://github.com/ViGEm/ViGEmBus/releases), for the Steam Controller tool
+- [RivaTuner Statistics Server](https://www.guru3d.com/files-details/rtss-rivatuner-statistics-server-download.html), for the overlay, the FPS limit and per-game profiles
+
+## Install
+
+1. Install the requirements above.
+2. Download the latest `SteamDeckToolsMenu-*.zip` from
+   [Releases](https://github.com/shadowdark242-dev/Steam_deck_tools_menu/releases)
+   (or from the artifacts of the latest [Build](https://github.com/shadowdark242-dev/Steam_deck_tools_menu/actions) run).
+3. Unpack it to a folder of your choice, for example `C:\Tools\SteamDeckToolsMenu`.
+4. Close the original Steam Deck Tools applications if you use them. The menu offers
+   to close them on the first start.
+5. Run `SteamDeckToolsMenu.exe`. It needs administrator rights.
+6. Open the menu with `···`, go to **Settings** and turn on **Run On Windows Startup**.
+
+## Settings and files
+
+| What | Where |
+|------|-------|
+| All settings | `SteamDeckToolsMenu.dll.ini` next to the executable, one section per tool |
+| Per-game profiles (Power Control) | `GameProfiles\` next to the executable |
+| Logs | `Documents\SteamDeckToolsMenu\Logs` |
+
+## Risks and anti-cheat
+
+- TDP, GPU/CPU clock, fan control and the overlay kernel sensors need **kernel access**.
+  Games with anti-cheat may kick or ban you when these are used. Use the defaults
+  (Default fan, overlay kernel drivers off) when you play such games. The app warns
+  before such features are used; you can turn the warnings off in Settings.
+- The menu is a normal top-most window. It shows over games in **borderless/windowed**
+  mode. Over **exclusive full-screen** games it may not be visible. Use borderless
+  mode in that case. The overlay itself (RivaTuner) works in all modes.
+- When the app exits or Fan Control is switched off, the fan always goes back to the
+  firmware (Default) curve.
+
+## Build from source
+
+You need the [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0).
+
+```powershell
+git clone https://github.com/shadowdark242-dev/Steam_deck_tools_menu.git
+cd Steam_deck_tools_menu
+dotnet build SteamDeckToolsMenu.sln -c Release
+```
+
+The application is in `src/SteamDeckToolsMenu/bin/Release/net8.0-windows/win-x64/`.
+The projects also build on Linux and macOS (for CI checks). The application itself
+runs on Windows only.
+
+See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for how the tools are hosted and how
+to add options or a new tool.
+
+## Credits
+
+This project is based on **[Steam Deck Tools](https://github.com/ayufan/steam-deck-tools)
+by Kamil Trzciński (ayufan)**. All the hardware control code (TDP, clocks, fan curves,
+sensors, controller emulation) is his work. Consider
+[supporting the original author](https://github.com/ayufan/steam-deck-tools#help-this-project).
+
+The list of changes to the original code is in [NOTICE.md](NOTICE.md).
+
+Steam Deck Tools Menu is not affiliated with Valve, Steam, or any of their partners.
+
+## License
+
+[Creative Commons Attribution-NonCommercial-ShareAlike 4.0 (CC BY-NC-SA 4.0)](http://creativecommons.org/licenses/by-nc-sa/4.0/),
+same as the original project. Free for personal, non-commercial use. See [LICENSE.md](LICENSE.md).

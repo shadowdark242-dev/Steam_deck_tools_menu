@@ -1,0 +1,39 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <UseWPF>true</UseWPF>
+    <PlatformTarget>x64</PlatformTarget>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>false</SelfContained>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Resources\app.ico</ApplicationIcon>
+    <AssemblyName>SteamDeckToolsMenu</AssemblyName>
+    <RootNamespace>SteamDeckToolsMenu</RootNamespace>
+    <StartupObject>SteamDeckToolsMenu.Program</StartupObject>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\CommonHelpers\CommonHelpers.csproj" />
+    <ProjectReference Include="..\ExternalHelpers\ExternalHelpers.csproj" />
+    <ProjectReference Include="..\PowerControl\PowerControl.csproj" />
+    <ProjectReference Include="..\PerformanceOverlay\PerformanceOverlay.csproj" />
+    <ProjectReference Include="..\FanControl\FanControl.csproj" />
+    <ProjectReference Include="..\SteamController\SteamController.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="hidapi.net">
+      <HintPath>..\ExternalHelpers\hidapi.net.dll</HintPath>
+    </Reference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="Resources\app.ico" />
+    <None Include="..\..\LICENSE.md" Link="LICENSE.md">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+
+</Project>

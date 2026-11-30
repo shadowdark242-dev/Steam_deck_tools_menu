@@ -1,0 +1,23 @@
+<Project>
+  <!-- Shared settings for every project in Steam Deck Tools Menu -->
+  <PropertyGroup>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWindowsForms>true</UseWindowsForms>
+    <!-- Allows building (not running) the Windows-only projects on Linux/macOS CI -->
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <LangVersion>latest</LangVersion>
+
+    <Version Condition=" '$(Version)' == '' ">0.1.0</Version>
+    <Product>Steam Deck Tools Menu</Product>
+    <Company>Steam Deck Tools Menu contributors</Company>
+    <Copyright>Based on Steam Deck Tools by Kamil Trzciński (ayufan). CC BY-NC-SA 4.0.</Copyright>
+
+    <!-- Upstream code is not fully nullable-annotated; keep the build output readable -->
+    <NoWarn>$(NoWarn);CS8600;CS8601;CS8602;CS8603;CS8604;CS8605;CS8618;CS8619;CS8620;CS8622;CS8625;CS8629;CS8767;CS0162;CS0168;CS0169;CS0414;CS0649;CS1998;CA1416;WFAC010;SYSLIB0003;SYSLIB0011</NoWarn>
+
+    <DefineConstants Condition=" '$(ExtraDefineConstants)' != '' ">$(DefineConstants);$(ExtraDefineConstants)</DefineConstants>
+  </PropertyGroup>
+
+</Project>
