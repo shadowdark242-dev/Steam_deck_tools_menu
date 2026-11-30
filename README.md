@@ -1,11 +1,28 @@
 # Steam Deck Tools Menu
 
+[![Latest release](https://img.shields.io/github/v/release/shadowdark242-dev/Steam_deck_tools_menu?include_prereleases&style=flat-square)](https://github.com/shadowdark242-dev/Steam_deck_tools_menu/releases/latest)
+[![Build](https://img.shields.io/github/actions/workflow/status/shadowdark242-dev/Steam_deck_tools_menu/build.yml?style=flat-square)](https://github.com/shadowdark242-dev/Steam_deck_tools_menu/actions/workflows/build.yml)
+[![License: CC BY-NC-SA 4.0](https://img.shields.io/badge/license-CC%20BY--NC--SA%204.0-lightgrey?style=flat-square)](LICENSE.md)
+
 **All [Steam Deck Tools](https://github.com/ayufan/steam-deck-tools) in one app, with a
 SteamOS-style Quick Access side bar for Windows on the Steam Deck.**
 
 Press the **`···` (Quick Access)** button on the Steam Deck and a side bar slides in
 from the right, like in SteamOS. Each icon on the left is one tool. Its options are
 listed on the right. Every tool can be switched on or off on its own.
+
+<p>
+  <img src="docs/images/en_fan.png" width="32%" alt="Fan Control page"/>
+  <img src="docs/images/ru_power.png" width="32%" alt="Power Control page (Russian)"/>
+  <img src="docs/images/ru_settings.png" width="32%" alt="Settings page (Russian)"/>
+</p>
+
+*Design preview at 1280×800, rendered from the layout values in the code. Real screenshots
+from a Steam Deck will replace them.*
+
+> **Status: early preview (v0.1.0).** The first release has been built, but not yet
+> tested widely on real hardware. Please report problems in
+> [Issues](https://github.com/shadowdark242-dev/Steam_deck_tools_menu/issues).
 
 > **This software is provided on a best-effort basis.** It changes TDP, clocks and fan
 > speed through kernel-level access. Read [Risks and anti-cheat](#risks-and-anti-cheat)
@@ -57,6 +74,8 @@ In **Settings → General**:
 - **Run On Windows Startup**
 - **Always On Top**: the menu stays above all windows and games (on by default)
 - **Language**: English or Russian (Русский). The default follows the Windows language.
+  A few dialogs inherited from the original tools (anti-cheat warning, Steam setup,
+  advanced controller settings) are in English only.
 - **Open settings folder**: opens the folder with `SteamDeckToolsMenu.dll.ini` and game profiles
 
 While the menu is open, the controller input goes only to the menu, not to the game.
@@ -73,9 +92,8 @@ The menu never takes focus from the game, so the game is not minimized or paused
 ## Install
 
 1. Install the requirements above.
-2. Download the latest `SteamDeckToolsMenu-*.zip` from
-   [Releases](https://github.com/shadowdark242-dev/Steam_deck_tools_menu/releases)
-   (or from the artifacts of the latest [Build](https://github.com/shadowdark242-dev/Steam_deck_tools_menu/actions) run).
+2. Download `SteamDeckToolsMenu-<version>.zip` from the
+   [latest release](https://github.com/shadowdark242-dev/Steam_deck_tools_menu/releases/latest).
 3. Unpack it to a folder of your choice, for example `C:\Tools\SteamDeckToolsMenu`.
 4. Close the original Steam Deck Tools applications if you use them. The menu offers
    to close them on the first start.
@@ -115,6 +133,19 @@ dotnet build SteamDeckToolsMenu.sln -c Release
 The application is in `src/SteamDeckToolsMenu/bin/Release/net8.0-windows/win-x64/`.
 The projects also build on Linux and macOS (for CI checks). The application itself
 runs on Windows only.
+
+### Making a release
+
+Releases are built by GitHub Actions on Windows
+([Build workflow](https://github.com/shadowdark242-dev/Steam_deck_tools_menu/actions/workflows/build.yml)):
+
+- **Run workflow** with `release_tag` set (for example `v0.2.0`) builds the zip and
+  publishes a GitHub release with that tag.
+- **Run workflow** with an empty `release_tag` makes a test build; the zip is kept as a
+  run artifact for 7 days.
+- Pushing a `v*` tag or to `main` also starts a build.
+
+Update [CHANGELOG.md](CHANGELOG.md) and the `VERSION` file before a release.
 
 See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for how the tools are hosted and how
 to add options or a new tool.
